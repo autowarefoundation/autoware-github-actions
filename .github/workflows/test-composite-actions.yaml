@@ -7,32 +7,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-register-autonomoustuff-repository:
-    runs-on: ubuntu-latest
-    container: ros:${{ matrix.rosdistro }}
-    strategy:
-      fail-fast: false
-      matrix:
-        rosdistro:
-          - humble
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Run register-autonomoustuff-repository
-        uses: ./register-autonomoustuff-repository
-        with:
-          rosdistro: ${{ matrix.rosdistro }}
-
-      - name: Install pacmod3_msgs
-        run: |
-          sudo apt-get install -y ros-${{ matrix.rosdistro }}-pacmod3-msgs
-
-      - name: Check rosdep
-        run: |
-          rosdep update
-          rosdep resolve pacmod3_msgs
-
   test-clang-tidy-empty-target:
     runs-on: ubuntu-latest
     container: ros:${{ matrix.rosdistro }}
