@@ -1,6 +1,6 @@
 # get-modified-packages
 
-This action get the list of ROS packages modified in the pull request.
+This action lists the ROS packages that changed since the merge base.
 
 ## Usage
 
@@ -21,7 +21,9 @@ jobs:
         uses: autowarefoundation/autoware-github-actions/get-modified-packages@v1
 ```
 
-### Fetch only the PR branch and all PR commits
+### Start with the PR commits and their parent
+
+For a stacked PR, the parent can belong to another PR. The action fetches the remaining history of the checked out commit if a shallow checkout has no common ancestor with the base branch.
 
 ```yaml
 jobs:
@@ -44,9 +46,9 @@ jobs:
 
 ## Inputs
 
-| Name        | Required | Description                                      |
-| ----------- | -------- | ------------------------------------------------ |
-| base-branch | false    | The base branch to search for modified packages. |
+| Name     | Required | Description                                      |
+| -------- | -------- | ------------------------------------------------ |
+| base-ref | false    | The base branch to search for modified packages. |
 
 ## Outputs
 

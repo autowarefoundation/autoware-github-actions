@@ -205,6 +205,9 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      - name: Check shallow PR checkouts with and without the merge base
+        run: bash tests/test-get-modified-packages.sh
+
       - name: Modify packages
         run: |
           echo "" >> tests/dummy_packages/empty_target_cmake/package.xml
@@ -228,7 +231,7 @@ jobs:
         id: get-modified-packages
         uses: ./get-modified-packages
         with:
-          base-branch: main
+          base-ref: main
 
       - name: Check result of get-modified-packages
         run: |
