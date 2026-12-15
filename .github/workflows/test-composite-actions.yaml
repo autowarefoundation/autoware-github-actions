@@ -161,26 +161,38 @@ jobs:
       matrix:
         rosdistro:
           - humble
+          - jazzy
+          - lyrical
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Enable the C++ coverage fixture
+        run: rm tests/dummy_packages/coverage_fixture/COLCON_IGNORE
 
       - name: Run colcon-build
         uses: ./colcon-build
         with:
           rosdistro: ${{ matrix.rosdistro }}
-          target-packages: empty_target_cmake empty_target_python
+          target-packages: coverage_fixture empty_target_python
+          cache-key-element: coverage
 
       - name: Run colcon-test
         id: colcon-test
         uses: ./colcon-test
         with:
           rosdistro: ${{ matrix.rosdistro }}
-          target-packages: empty_target_cmake empty_target_python
+          target-packages: coverage_fixture empty_target_python
 
       - name: Check the coverage report files
+        env:
+          COVERAGE_REPORT_FILES: ${{ steps.colcon-test.outputs.coverage-report-files }}
         run: |
-          [[ "${{ steps.colcon-test.outputs.coverage-report-files }}" == *"coveragepy/coverage.xml"* ]]
+          [[ ",$COVERAGE_REPORT_FILES," == *",coveragepy/coverage.xml,"* ]]
+          test -s coveragepy/coverage.xml
+          [[ ",$COVERAGE_REPORT_FILES," == *",lcov/total_coverage.info,"* ]]
+          grep -E '^SF:.*coverage_fixture/coverage\.cpp$' lcov/total_coverage.info
+          grep -E '^LH:[1-9]' lcov/total_coverage.info
         shell: bash
 
   test-get-self-packages-and-get-modified-packages:
@@ -207,6 +219,8 @@ jobs:
 
       - name: Modify packages
         run: |
+          # Keep fixture changes in the PR out of the simulated package change.
+          git restore --source="$(git merge-base origin/main HEAD)" -- tests/dummy_packages
           echo "" >> tests/dummy_packages/empty_target_cmake/package.xml
           git add .
           git commit -m "modify packages"
@@ -228,7 +242,7 @@ jobs:
         id: get-modified-packages
         uses: ./get-modified-packages
         with:
-          base-branch: main
+          base-ref: main
 
       - name: Check result of get-modified-packages
         run: |
