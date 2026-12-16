@@ -217,6 +217,9 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      - name: Check shallow PR checkouts with and without the merge base
+        run: bash tests/test-get-modified-packages.sh
+
       - name: Modify packages
         run: |
           # Keep fixture changes in the PR out of the simulated package change.

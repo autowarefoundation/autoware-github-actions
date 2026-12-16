@@ -1,15 +1,15 @@
 name: get-modified-packages
-description: ""
+description: List the ROS packages that changed since the merge base.
 
 inputs:
   base-ref:
-    description: ""
+    description: Branch to compare with the checked out commit.
     required: false
     default: ${{ github.base_ref }}
 
 outputs:
   modified-packages:
-    description: ""
+    description: Space-separated names of the changed ROS packages.
     value: ${{ steps.get-modified-packages.outputs.modified-packages }}
 
 runs:
@@ -20,16 +20,19 @@ runs:
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
       shell: bash
 
-    - name: Fetch the base branch with enough history for a common merge-base commit
-      run: |
-        git fetch origin ${{ inputs.base-ref }}
+    - name: Fetch the base branch and any missing PR history
+      env:
+        BASE_REF: ${{ inputs.base-ref }}
+      run: bash "$GITHUB_ACTION_PATH/fetch-base.sh" "$BASE_REF"
       shell: bash
 
     - name: Get modified packages
       id: get-modified-packages
+      env:
+        BASE_REF: ${{ inputs.base-ref }}
       run: |
-        modified_packages=$(${GITHUB_ACTION_PATH}/get-modified-packages.sh origin/${{ inputs.base-ref }})
-        echo "modified-packages=$modified_packages" >> $GITHUB_OUTPUT
+        modified_packages=$("$GITHUB_ACTION_PATH/get-modified-packages.sh" "origin/$BASE_REF")
+        echo "modified-packages=$modified_packages" >> "$GITHUB_OUTPUT"
       shell: bash
 
     - name: Show result
